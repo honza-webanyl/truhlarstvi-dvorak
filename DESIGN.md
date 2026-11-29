@@ -2,34 +2,41 @@
 
 ## Brand & Art Direction
 
-Parallel Studios live-3D systém: jedno plátno vzadu, typografie vpředu. Objekt = zakázkový truhlářský pokosník (mosaz / ocel / skleněná libela). Žádné fotky, žádné těžké karty. Temný fotoateliér `#080809`, papír `#F4F1EA`, mosazný akcent `#C9A36A`.
+Režim A portfolio koncept. Temný cinematic showroom (`#0B0D10`) s procedurální atmosférou Typ A (mlha / světelný orb / jemné paprsky). Ostré rohy `0px`, CTA v `#3B82F6`. Inter + Bricolage Grotesque. Žádné Three.js — živý 60fps HTML5 canvas.
 
 ## Color Tokens
 
-| Token | Value | Role |
+| Token | HEX | Role |
 | --- | --- | --- |
-| `--bg` | `#080809` | plátno |
-| `--ink` | `#F4F1EA` | text |
-| `--muted` | `#9A948A` | sekundární |
-| `--accent` | `#C9A36A` | mosaz / CTA |
-| `--line` | `rgba(244,241,234,0.12)` | 1px konstrukce |
+| `--bg` | `#0B0D10` | plátno |
+| `--surface` | `#14141A` | karty |
+| `--ink` | `#F3F5F8` | text |
+| `--muted` | `#A1A1AA` | tlumený text |
+| `--accent` | `#3B82F6` | CTA |
+| `--border` | `#27272A` | 1px linky |
 
 ## Typography
 
-- Display / UI: **Plus Jakarta Sans**
-- Kurzívní akcent: **Instrument Serif** italic
-- Labels: uppercase, tracking `0.2em`
+- Display / UI: **Inter** (400–700), H1/H2 tracking `-0.02em`, weight 600, lh 1.15
+- Accent display: **Bricolage Grotesque** (kurzívní klíčová slova)
+- Body: Inter 16px / 24px
+
+## Radius
+
+Karty `0px`, tlačítka `0px` (ostře).
 
 ## Layout Map
 
-1. Sticky nav + zvuk
-2. 01 Přesnost (Hero)
-3. 02 Detail
-4. 03 Konstrukce (explode labels)
-5. 04 Realizace
-6. 05 Poptávka + Mode A footer
-7. Fixed canvas + HUD (blueprint / hold)
+1. Sticky nav (`scroll-mt-28` kotvy)
+2. Hero — canvas orb + blur-in + clip-path reveal
+3. Služby
+4. Ceník
+5. Realizace (galerie + `<dialog>` lightbox)
+6. Postup 01–04
+7. Reference
+8. FAQ (`<details>`)
+9. Kontakt + Mode A footer + floating badge
 
-## 3D (PrecisionEngine)
+## Motion
 
-mm geometrie, bevel 0.05 mm, PMREM studio, scroll cues, staggered explode, blueprint EdgesGeometry, Web Audio, bloom + ACES + grain, DPR ≤ 1.75, `compileAsync`.
+Hero blur→sharp 950ms; clip-path inset reveal 850ms; canvas float 6–8s; scroll reveal IO 0.12; genie skew on gallery; pause control for ambient loop; `prefers-reduced-motion: no-preference` gate.
