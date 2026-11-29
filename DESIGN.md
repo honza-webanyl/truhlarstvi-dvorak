@@ -2,41 +2,39 @@
 
 ## Brand & Art Direction
 
-Režim A portfolio koncept. Temný cinematic showroom (`#0B0D10`) s procedurální atmosférou Typ A (mlha / světelný orb / jemné paprsky). Ostré rohy `0px`, CTA v `#3B82F6`. Inter + Bricolage Grotesque. Žádné Three.js — živý 60fps HTML5 canvas.
+Režim A portfolio koncept. **Světlý architektonický showroom** — teplý alabastr, tenké linky, žádné canvas efekty ani tmavá mlha. Poctivé řemeslo, Brno-jih. Fotografie nábytku vedou; UI ustupuje.
 
 ## Color Tokens
 
 | Token | HEX | Role |
 | --- | --- | --- |
-| `--bg` | `#0B0D10` | plátno |
-| `--surface` | `#14141A` | karty |
-| `--ink` | `#F3F5F8` | text |
-| `--muted` | `#A1A1AA` | tlumený text |
-| `--accent` | `#3B82F6` | CTA |
-| `--border` | `#27272A` | 1px linky |
+| `--bg` | `#F7F5F0` | plátno (alabastr) |
+| `--surface` | `#EFECE4` | karty / plochy |
+| `--ink` | `#141413` | text + primární CTA |
+| `--muted` | `#5C5852` | sekundární text |
+| `--accent` | `#9A5D2A` | pálený dub (jemný akcent) |
+| `--border` | `#DCD7CA` | 1px architektonické linky |
 
 ## Typography
 
-- Display / UI: **Inter** (400–700), H1/H2 tracking `-0.02em`, weight 600, lh 1.15
-- Accent display: **Bricolage Grotesque** (kurzívní klíčová slova)
-- Body: Inter 16px / 24px
+- UI / nadpisy: **Plus Jakarta Sans** (400–700)
+- Accent kurzíva: **Instrument Serif** (1–2 klíčová slova v H1)
+- Body: 16px / 24px, `max-w-prose` na delším textu
 
-## Radius
+## Radius & Surfaces
 
-Karty `0px`, tlačítka `0px` (ostře).
+Hero foto `rounded-xl`. Karty a seznamy oddělené `1px solid var(--border)` — žádné těžké stíny ani barevné gradienty.
 
 ## Layout Map
 
-1. Sticky nav (`scroll-mt-28` kotvy)
-2. Hero — canvas orb + blur-in + clip-path reveal
-3. Služby
-4. Ceník
-5. Realizace (galerie + `<dialog>` lightbox)
-6. Postup 01–04
-7. Reference
-8. FAQ (`<details>`)
-9. Kontakt + Mode A footer + floating badge
+1. Sticky nav — wordmark, kotvy, tel CTA
+2. Hero — 2 sloupce (copy + ostrá foto kuchyně)
+3. 01 / Služby a ceník — interaktivní seznam s linkami
+4. 02 / Realizace — mřížka 4 fotek + `<dialog>` lightbox
+5. 03 / Postup 01–04
+6. 04 / Kontakt + formulář
+7. Mode A footer + floating badge
 
 ## Motion
 
-Hero blur→sharp 950ms; clip-path inset reveal 850ms; canvas float 6–8s; scroll reveal IO 0.12; genie skew on gallery; pause control for ambient loop; `prefers-reduced-motion: no-preference` gate.
+Jemné hover (`-translate-y-0.5`, `active:scale-[0.98]`), foto zoom 1.03 v rámu, hero vstup. Vše v `@media (prefers-reduced-motion: no-preference)`.

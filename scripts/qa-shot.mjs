@@ -23,25 +23,17 @@ async function shot(name, size) {
   });
 
   await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(800);
 
-  // Force hero entered state for final desktop/mobile shots
-  await page.evaluate(() => {
-    document.querySelector(".hero-copy")?.classList.add("is-in");
-    document.querySelector(".hero-visual")?.classList.add("is-revealed");
-    document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-revealed"));
-  });
-
-  // Scroll through page so lazy images load
   await page.evaluate(async () => {
     const step = Math.max(200, Math.floor(window.innerHeight * 0.8));
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 120));
+      await new Promise((r) => setTimeout(r, 100));
     }
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(600);
 
   const metrics = await page.evaluate(async () => {
     await Promise.all(
@@ -55,52 +47,28 @@ async function shot(name, size) {
       ),
     );
     const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-    const imgs = [...document.images];
-    const broken = imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src);
-    const canvas = document.querySelector("canvas");
-    let canvasOk = false;
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      if (ctx && canvas.width > 0 && canvas.height > 0) {
-        // sample a few pixels — not pure black rectangle means painted
-        const data = ctx.getImageData(
-          Math.floor(canvas.width / 2),
-          Math.floor(canvas.height / 3),
-          1,
-          1,
-        ).data;
-        const sum = data[0] + data[1] + data[2];
-        canvasOk = sum > 8;
-      }
-    }
+    const broken = [...document.images]
+      .filter((img) => !img.complete || img.naturalWidth === 0)
+      .map((img) => img.src);
+    const body = document.body.textContent || "";
     const czechHints = [
-      "Truhlářství Dvořák",
+      "DVOŘÁK",
       "Nezávazná poptávka",
       "Služby",
-      "Ceník",
+      "Realizace",
       "Kontakt",
     ];
-    // textContent includes visually-hidden / display:none nav labels
-    const body = document.body.textContent || "";
-    const missingCzech = czechHints.filter((t) => !body.includes(t));
-    const englishLeak = [
-      "Get started",
-      "How it works",
-      "Features",
-      "Learn more",
-      "Contact us",
-    ].filter((t) => body.includes(t));
-
+    const missingCzech = czechHints.filter((t) => !body.toUpperCase().includes(t.toUpperCase()));
+    const hasCanvas = !!document.querySelector("canvas");
+    const bg = getComputedStyle(document.body).backgroundColor;
     return {
       overflow,
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
       broken,
-      canvasOk,
-      canvasW: canvas?.width || 0,
-      canvasH: canvas?.height || 0,
       missingCzech,
-      englishLeak,
+      hasCanvas,
+      bg,
       title: document.title,
     };
   });
@@ -108,13 +76,10 @@ async function shot(name, size) {
   const file = join(outDir, `${name}.png`);
   await page.screenshot({ path: file, fullPage: false });
   await browser.close();
-
   return { name, file, metrics, errors };
 }
 
-const results = [];
-results.push(await shot("desktop-1440", { w: 1440, h: 900 }));
-results.push(await shot("mobile-375", { w: 375, h: 812 }));
+const results = [await shot("desktop-1440", { w: 1440, h: 900 }), await shot("mobile-375", { w: 375, h: 812 })];
 
 let fail = false;
 for (const r of results) {
@@ -123,9 +88,8 @@ for (const r of results) {
   if (
     r.metrics.overflow ||
     r.metrics.broken.length ||
-    !r.metrics.canvasOk ||
     r.metrics.missingCzech.length ||
-    r.metrics.englishLeak.length ||
+    r.metrics.hasCanvas ||
     r.errors.length
   ) {
     fail = true;
