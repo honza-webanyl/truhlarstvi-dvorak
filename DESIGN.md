@@ -2,39 +2,29 @@
 
 ## Brand & Art Direction
 
-Režim A portfolio koncept. **Světlý architektonický showroom** — teplý alabastr, tenké linky, žádné canvas efekty ani tmavá mlha. Poctivé řemeslo, Brno-jih. Fotografie nábytku vedou; UI ustupuje.
+Režim A portfolio koncept. **Světlý architektonický showroom** — alabastr, velkorysý whitespace, ostré fotky bez mlhy. Poctivé brněnské řemeslo. Wow na první obrazovce: typografie, prostor, konverze (tel / poptávka).
 
 ## Color Tokens
 
 | Token | HEX | Role |
 | --- | --- | --- |
-| `--bg` | `#F7F5F0` | plátno (alabastr) |
-| `--surface` | `#EFECE4` | karty / plochy |
-| `--ink` | `#141413` | text + primární CTA |
-| `--muted` | `#5C5852` | sekundární text |
-| `--accent` | `#9A5D2A` | pálený dub (jemný akcent) |
-| `--border` | `#DCD7CA` | 1px architektonické linky |
+| `--bg` | `#F7F5F0` | plátno |
+| `--surface` | `#FFFFFF` | plochy |
+| `--ink` | `#1A1A1A` | text + CTA |
+| `--muted` | `#6B6B6B` | sekundární |
+| `--accent` | `#C45C26` | pálený dub |
+| `--border` | `#E5E0D8` | 1px linky |
 
 ## Typography
 
-- UI / nadpisy: **Plus Jakarta Sans** (400–700)
-- Accent kurzíva: **Instrument Serif** (1–2 klíčová slova v H1)
-- Body: 16px / 24px, `max-w-prose` na delším textu
+- Display: **Bricolage Grotesque**
+- Body: **Inter** 16/24
+- Radius: karty 0px, tlačítka 0px
 
-## Radius & Surfaces
+## Layout
 
-Hero foto `rounded-xl`. Karty a seznamy oddělené `1px solid var(--border)` — žádné těžké stíny ani barevné gradienty.
-
-## Layout Map
-
-1. Sticky nav — wordmark, kotvy, tel CTA
-2. Hero — 2 sloupce (copy + ostrá foto kuchyně)
-3. 01 / Služby a ceník — interaktivní seznam s linkami
-4. 02 / Realizace — mřížka 4 fotek + `<dialog>` lightbox
-5. 03 / Postup 01–04
-6. 04 / Kontakt + formulář
-7. Mode A footer + floating badge
+Hero → Služby/ceník → Realizace → Materiály → Postup → Kontakt → Mode A footer + badge
 
 ## Motion
 
-Jemné hover (`-translate-y-0.5`, `active:scale-[0.98]`), foto zoom 1.03 v rámu, hero vstup. Vše v `@media (prefers-reduced-motion: no-preference)`.
+Clip-path hero 850ms; genie scroll; prefers-reduced-motion gate.
