@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   FAQ,
-  GALLERY,
   HERO_IMAGE,
-  MATERIALS,
   NAV,
-  PROCESS,
-  SERVICES,
+  PRICES,
+  REVIEWS,
   SITE,
+  STEPS,
+  WORKS,
 } from "./data";
 import { attachGenie, prefersReducedMotion } from "./lib/motion";
 
@@ -16,7 +16,7 @@ function Header() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 6);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -33,19 +33,19 @@ function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200 ${
         scrolled || open
-          ? "border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-md"
+          ? "border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_94%,transparent)] backdrop-blur-md"
           : "border-transparent bg-transparent"
       }`}
     >
       <div className="wrap flex h-[72px] items-center justify-between gap-4">
         <a
           href="#uvod"
-          className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.02em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-[-0.03em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
           {SITE.name}
         </a>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Hlavní navigace">
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Hlavní navigace">
           {NAV.map((item) => (
             <a
               key={item.href}
@@ -57,9 +57,14 @@ function Header() {
           ))}
         </nav>
 
-        <a href={SITE.phoneHref} className="btn-call hidden md:inline-flex">
-          Zavolat: {SITE.phone}
-        </a>
+        <div className="hidden items-center gap-2 lg:flex">
+          <a href={SITE.phoneHref} className="btn btn-ghost">
+            Zavolejte rovnou
+          </a>
+          <a href="#kontakt" className="btn btn-primary">
+            Poptejte nezávazně
+          </a>
+        </div>
 
         <button
           type="button"
@@ -69,7 +74,9 @@ function Header() {
           onClick={() => setOpen((v) => !v)}
         >
           <span className="sr-only">{open ? "Zavřít menu" : "Otevřít menu"}</span>
-          <span aria-hidden="true">{open ? "×" : "☰"}</span>
+          <span aria-hidden="true" className="font-[family-name:var(--font-mono)] text-lg">
+            {open ? "×" : "☰"}
+          </span>
         </button>
       </div>
 
@@ -86,11 +93,11 @@ function Header() {
                 {item.label}
               </a>
             ))}
-            <a href={SITE.phoneHref} className="btn-call mt-3 w-full">
-              Zavolat: {SITE.phone}
+            <a href={SITE.phoneHref} className="btn btn-ghost mt-3 w-full" onClick={() => setOpen(false)}>
+              Zavolejte rovnou
             </a>
-            <a href="#kontakt" className="btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
-              Nezávazná poptávka
+            <a href="#kontakt" className="btn btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
+              Poptejte nezávazně
             </a>
           </nav>
         </div>
@@ -126,46 +133,42 @@ function Hero() {
   return (
     <section
       id="uvod"
-      className="flex min-h-[100svh] flex-col justify-center pt-[5.5rem] pb-12 md:pt-24 md:pb-16"
+      className="flex min-h-[100svh] flex-col justify-center pt-[5.5rem] pb-14 md:pt-24 md:pb-20"
       aria-labelledby="hero-title"
     >
-      <div className="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="wrap grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
         <div className="hero-copy">
-          <p className="eyebrow">Brno a okolí · Zakázková výroba</p>
           <h1
             id="hero-title"
-            className="text-[clamp(2.35rem,5.2vw,3.85rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
+            className="text-[clamp(2.6rem,6vw,5.8rem)] font-semibold leading-[0.95] tracking-[-0.03em]"
           >
-            Nábytek z masivu,{" "}
-            <em className="not-italic text-[var(--accent)] md:italic">který drží generace</em>
+            Nábytek z dílny,{" "}
+            <em className="not-italic text-[var(--accent)]">který sedí na milimetr</em>
           </h1>
-          <p className="mt-5 max-w-prose text-base leading-6 text-[var(--muted)]">
-            Kuchyně, vestavěné skříně a stoly z dílny na Kšírové. Zaměření a 3D návrh zdarma při
-            realizaci.
+          <p className="mt-5 max-w-[42ch] text-base leading-[1.6] text-[var(--muted)]">
+            Kuchyně, vestavěné skříně a stoly z masivu. Brno a okolí — zaměření a 3D návrh zdarma
+            při realizaci.
           </p>
-          <p className="mt-4 text-sm font-semibold tabular-nums">
-            {SITE.rating} ★ Google ({SITE.reviews} recenzí)
+          <p className="mt-4 font-[family-name:var(--font-mono)] text-sm font-semibold tabular-nums">
+            {SITE.rating} ★ · {SITE.reviews} recenzí na Google
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#kontakt" className="btn-primary group">
-              Nezávazná poptávka zaměření zdarma
-              <span className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true">
-                →
-              </span>
+            <a href="#kontakt" className="btn btn-primary">
+              Poptejte nezávazně
             </a>
-            <a href={SITE.phoneHref} className="btn-ghost">
-              Zavolat
+            <a href={SITE.phoneHref} className="btn btn-ghost">
+              Zavolejte rovnou
             </a>
           </div>
         </div>
 
-        <div className={`hero-visual aspect-[4/3] ${revealed ? "is-revealed" : ""}`}>
+        <div className={`hero-visual aspect-[16/10] ${revealed ? "is-revealed" : ""}`}>
           <img
             src={HERO_IMAGE}
-            alt="Moderní dubová kuchyně na míru"
+            alt="Světlá kuchyně na míru z dílny Truhlářství Dvořák"
             className="h-full w-full object-cover"
             width={1600}
-            height={1200}
+            height={1000}
             fetchPriority="high"
           />
         </div>
@@ -174,75 +177,76 @@ function Hero() {
   );
 }
 
-function ServicesPricing() {
-  return (
-    <section id="sluzby" className="section border-t border-[var(--border)]">
-      <div className="wrap" id="cenik">
-        <p className="eyebrow">
-          <span className="n">01</span> / Služby a ceník
-        </p>
-        <h2 className="max-w-[18ch] text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-          Co vyrábíme a od kolika
-        </h2>
-        <ul className="mt-10 list-none p-0">
-          {SERVICES.map((s) => (
-            <li key={s.title} className="price-row" data-genie>
-              <div>
-                <p className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-[-0.02em]">
-                  {s.title}
-                </p>
-                <p className="mt-1 max-w-prose text-base leading-6 text-[var(--muted)]">{s.text}</p>
-              </div>
-              <p className="text-base font-semibold tabular-nums sm:text-right">{s.price}</p>
-            </li>
-          ))}
-        </ul>
-        <a href="#kontakt" className="btn-primary mt-8 inline-flex">
-          Nezávazná poptávka zaměření zdarma
-        </a>
-      </div>
-    </section>
-  );
-}
-
-function Gallery() {
+function Works() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [active, setActive] = useState<(typeof GALLERY)[number] | null>(null);
+  const [active, setActive] = useState<(typeof WORKS)[number] | null>(null);
 
-  const open = (item: (typeof GALLERY)[number]) => {
+  const open = (item: (typeof WORKS)[number]) => {
     setActive(item);
     const d = dialogRef.current;
-    if (d && !d.open) d.showModal();
+    if (!d) return;
+    if (typeof d.showModal === "function") d.showModal();
+    else d.setAttribute("open", "");
   };
 
   const close = () => {
-    dialogRef.current?.close();
+    const d = dialogRef.current;
+    if (!d) return;
+    if (typeof d.close === "function") d.close();
+    else d.removeAttribute("open");
     setActive(null);
   };
 
   return (
     <section id="realizace" className="section border-t border-[var(--border)]">
       <div className="wrap">
-        <p className="eyebrow">
-          <span className="n">02</span> / Realizace
+        <p className="section-label">
+          <span className="n">01</span> / Realizace
         </p>
-        <h2 className="max-w-[16ch] text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-          Hotové zakázky
+        <h2 className="max-w-[16ch] text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1]">
+          Co vyrábíme z dílny na Kšírové
         </h2>
-        <ul className="mt-10 grid list-none gap-4 p-0 sm:grid-cols-2">
-          {GALLERY.map((g) => (
-            <li key={g.id} data-genie>
+        <p className="mt-3 max-w-prose text-base text-[var(--muted)]">
+          Čtyři hlavní zakázky. U každé jasný rozsah, materiál a orientační cena.
+        </p>
+
+        <ul className="mt-10 grid list-none gap-5 p-0 md:grid-cols-2">
+          {WORKS.map((w) => (
+            <li key={w.n}>
               <button
                 type="button"
-                className="gallery-card"
-                onClick={() => open(g)}
-                aria-label={`Zobrazit: ${g.title}`}
+                className="work-card card data-genie-host w-full overflow-hidden p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                data-genie
+                onClick={() => open(w)}
               >
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img src={g.image} alt={g.alt} loading="lazy" width={1400} height={1050} />
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img
+                    src={w.img}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    width={1200}
+                    height={750}
+                    loading="lazy"
+                  />
                 </div>
-                <div className="border-t border-[var(--border)] px-4 py-3">
-                  <p className="text-sm font-semibold tracking-[-0.01em]">{g.title}</p>
+                <div className="p-5 md:p-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="font-[family-name:var(--font-mono)] text-xs font-semibold tabular-nums text-[var(--accent)]">
+                      {w.n}
+                    </p>
+                    <p className="font-[family-name:var(--font-mono)] text-sm font-semibold tabular-nums">
+                      {w.price}
+                    </p>
+                  </div>
+                  <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em]">{w.title}</h3>
+                  <p className="mt-2 text-base leading-[1.6] text-[var(--muted)]">{w.text}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {w.tags.map((t) => (
+                      <span key={t} className="tag">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </button>
             </li>
@@ -252,93 +256,94 @@ function Gallery() {
 
       <dialog
         ref={dialogRef}
-        className="lightbox m-auto"
-        aria-labelledby="lightbox-title"
+        className="lightbox"
+        closedby="any"
         onClose={() => setActive(null)}
         onClick={(e) => {
           if (e.target === dialogRef.current) close();
         }}
       >
         {active ? (
-          <>
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-              <h1 id="lightbox-title" className="font-[family-name:var(--font-display)] text-base font-semibold">
-                {active.title}
-              </h1>
-              <form method="dialog">
-                <button
-                  type="submit"
-                  className="inline-flex h-11 w-11 items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  aria-label="Zavřít"
-                >
-                  ×
-                </button>
-              </form>
+          <div className="card relative max-h-[90vh] overflow-auto">
+            <button
+              type="button"
+              className="btn btn-ghost absolute right-3 top-3 z-10 bg-[var(--surface)]"
+              onClick={close}
+            >
+              Zavřít
+            </button>
+            <img
+              src={active.img}
+              alt={active.title}
+              className="aspect-[16/10] w-full object-cover"
+              width={1200}
+              height={750}
+            />
+            <div className="p-5 md:p-6">
+              <h3 className="text-xl font-semibold">{active.title}</h3>
+              <p className="mt-2 text-[var(--muted)]">{active.text}</p>
             </div>
-            <div className="aspect-[4/3] bg-[var(--bg)]">
-              <img
-                src={active.image}
-                alt={active.alt}
-                className="h-full w-full object-cover"
-                width={1400}
-                height={1050}
-              />
-            </div>
-          </>
+          </div>
         ) : null}
       </dialog>
     </section>
   );
 }
 
-function Materials() {
+function PricingProcess() {
   return (
-    <section id="materialy" className="section border-t border-[var(--border)]">
+    <section id="cenik" className="section border-t border-[var(--border)]">
       <div className="wrap">
-        <p className="eyebrow">
-          <span className="n">03</span> / Materiály
+        <p className="section-label">
+          <span className="n">02</span> / Ceník &amp; postup
         </p>
-        <h2 className="max-w-[18ch] text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-          Co jde do každé zakázky
+        <h2 className="max-w-[18ch] text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1]">
+          Orientace v cenách a čtyři kroky spolupráce
         </h2>
-        <ul className="mt-10 grid list-none gap-px bg-[var(--border)] p-0 sm:grid-cols-2">
-          {MATERIALS.map((m) => (
-            <li key={m.name} className="bg-[var(--bg)] p-6">
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-[-0.02em]">
-                {m.name}
-              </h3>
-              <p className="mt-2 max-w-prose text-base leading-6 text-[var(--muted)]">{m.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
-function Process() {
-  return (
-    <section id="postup" className="section border-t border-[var(--border)]">
-      <div className="wrap">
-        <p className="eyebrow">
-          <span className="n">04</span> / Postup
-        </p>
-        <h2 className="max-w-[18ch] text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-          Od zaměření po montáž
-        </h2>
-        <ol className="mt-10 grid list-none gap-6 p-0 md:grid-cols-4 md:gap-4">
-          {PROCESS.map((step) => (
-            <li key={step.n} className="border-t border-[var(--border)] pt-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)] tabular-nums">
-                {step.n}
-              </p>
-              <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg font-semibold tracking-[-0.02em]">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-base leading-6 text-[var(--muted)]">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div>
+            {PRICES.map((row) => (
+              <div key={row.title} className="price-row" data-genie>
+                <p className="font-medium tracking-[-0.01em]">{row.title}</p>
+                <p className="p">{row.price}</p>
+              </div>
+            ))}
+            <a href="#kontakt" className="btn btn-primary mt-8">
+              Poptejte nezávazně
+            </a>
+          </div>
+
+          <div>
+            <ol className="m-0 grid list-none gap-0 border border-[var(--border)] bg-[var(--surface)] p-0">
+              {STEPS.map((s) => (
+                <li
+                  key={s.n}
+                  className="grid grid-cols-[3.25rem_1fr] gap-3 border-b border-[var(--border)] p-5 last:border-b-0"
+                >
+                  <span className="font-[family-name:var(--font-mono)] text-sm font-semibold tabular-nums text-[var(--accent)]">
+                    {s.n}
+                  </span>
+                  <div>
+                    <p className="font-[family-name:var(--font-display)] font-semibold tracking-[-0.02em]">
+                      {s.title}
+                    </p>
+                    <p className="mt-1 text-base leading-[1.6] text-[var(--muted)]">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <ul className="mt-8 grid list-none gap-3 p-0">
+              {REVIEWS.map((r) => (
+                <li key={r.name} className="card p-4">
+                  <p className="text-base leading-[1.6] text-[var(--ink)]">„{r.text}“</p>
+                  <p className="mt-2 text-sm font-semibold text-[var(--muted)]">{r.name}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -346,25 +351,18 @@ function Process() {
 
 function Faq() {
   return (
-    <section id="faq" className="section border-t border-[var(--border)]">
-      <div className="wrap max-w-[760px]">
-        <p className="eyebrow">Často kladené otázky</p>
-        <h2 className="text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-          Před zaměřením
+    <section id="faq" className="section border-t border-[var(--border)]" aria-labelledby="faq-title">
+      <div className="wrap max-w-[720px]">
+        <h2 id="faq-title" className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.1]">
+          Často kladené otázky
         </h2>
-        <div className="mt-8 divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="faq mt-8">
           {FAQ.map((item) => (
-            <details key={item.q} className="faq-item group">
-              <summary className="flex min-h-14 items-center justify-between gap-4 px-5 py-4 font-medium tracking-[-0.01em]">
-                <span>{item.q}</span>
-                <span
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--border)] text-[var(--muted)] transition-transform duration-200 group-open:rotate-45"
-                  aria-hidden="true"
-                >
-                  +
-                </span>
+            <details key={item.q} name="faq-dvorak">
+              <summary className="flex min-h-14 items-center justify-between gap-4 px-5 py-4">
+                {item.q}
               </summary>
-              <p className="px-5 pb-5 text-base leading-6 text-[var(--muted)]">{item.a}</p>
+              <p className="px-5 pb-5 text-base leading-[1.6] text-[var(--muted)]">{item.a}</p>
             </details>
           ))}
         </div>
@@ -376,90 +374,102 @@ function Faq() {
 function Contact() {
   const [sent, setSent] = useState(false);
 
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSent(true);
+  };
+
   return (
     <section id="kontakt" className="section border-t border-[var(--border)]">
-      <div className="wrap grid gap-12 lg:grid-cols-2">
-        <div>
-          <p className="eyebrow">Kontakt</p>
-          <h2 className="max-w-[14ch] text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
-            Domluvte zaměření
-          </h2>
-          <p className="mt-4 max-w-prose text-base leading-6 text-[var(--muted)]">
-            Napište, co plánujete. Ozveme se do jednoho pracovního dne.
-          </p>
-          <ul className="mt-8 space-y-3 text-base">
-            <li>
-              <a href={SITE.phoneHref} className="font-semibold tabular-nums hover:text-[var(--accent)]">
+      <div className="wrap">
+        <p className="section-label">
+          <span className="n">03</span> / Kontakt
+        </p>
+        <h2 className="max-w-[16ch] text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1]">
+          Napište nebo zavolejte — domluvíme zaměření
+        </h2>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="space-y-5 text-base">
+            <p>
+              <span className="block text-sm font-semibold text-[var(--muted)]">Telefon</span>
+              <a href={SITE.phoneHref} className="font-[family-name:var(--font-mono)] text-lg font-semibold tabular-nums underline-offset-4 hover:underline">
                 {SITE.phone}
               </a>
-            </li>
-            <li>
-              <a href={SITE.emailHref} className="hover:text-[var(--accent)]">
+            </p>
+            <p>
+              <span className="block text-sm font-semibold text-[var(--muted)]">E-mail</span>
+              <a href={`mailto:${SITE.email}`} className="underline-offset-4 hover:underline">
                 {SITE.email}
               </a>
-            </li>
-            <li>
+            </p>
+            <p>
+              <span className="block text-sm font-semibold text-[var(--muted)]">Dílna</span>
               <a
-                href={SITE.mapsHref}
+                href={SITE.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--muted)] hover:text-[var(--ink)]"
+                className="underline-offset-4 hover:underline"
               >
                 {SITE.address}
               </a>
-            </li>
-            <li className="text-[var(--muted)] tabular-nums">{SITE.hours}</li>
-          </ul>
-        </div>
-
-        <form
-          className="border border-[var(--border)] bg-[var(--surface)] p-5 md:p-7"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSent(true);
-          }}
-        >
-          {sent ? (
-            <p role="status" className="text-base leading-6">
-              Děkujeme. Ozveme se na uvedený e-mail do jednoho pracovního dne.
             </p>
-          ) : (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium">
-                Jméno
-                <input name="name" required autoComplete="name" className="field mt-2" />
-              </label>
-              <label className="block text-sm font-medium">
-                E-mail
-                <input name="email" type="email" required autoComplete="email" className="field mt-2" />
-              </label>
-              <label className="block text-sm font-medium">
-                Telefon
-                <input name="phone" type="tel" autoComplete="tel" className="field mt-2" />
-              </label>
-              <label className="block text-sm font-medium">
-                Popis zakázky
-                <textarea
-                  name="message"
-                  required
-                  rows={4}
-                  className="field mt-2"
-                  placeholder="Např. kuchyně do L, Brno-Žabovřesky…"
-                />
-              </label>
-              <button type="submit" className="btn-primary w-full sm:w-auto">
-                Odeslat poptávku
-              </button>
-            </div>
-          )}
-        </form>
+            <p>
+              <span className="block text-sm font-semibold text-[var(--muted)]">Otevírací doba</span>
+              <span className="font-[family-name:var(--font-mono)] tabular-nums">{SITE.hours}</span>
+            </p>
+          </div>
+
+          <form className="card grid gap-4 p-5 md:p-6" onSubmit={onSubmit} noValidate>
+            {sent ? (
+              <p role="status" className="text-base font-medium">
+                Díky. Ozveme se co nejdřív — nebo zavolejte rovnou na {SITE.phone}.
+              </p>
+            ) : (
+              <>
+                <div className="field">
+                  <label htmlFor="jmeno">Jméno</label>
+                  <input id="jmeno" name="jmeno" type="text" autoComplete="name" required />
+                </div>
+                <div className="field">
+                  <label htmlFor="telefon">Telefon</label>
+                  <input id="telefon" name="telefon" type="tel" autoComplete="tel" required />
+                </div>
+                <div className="field">
+                  <label htmlFor="email">E-mail</label>
+                  <input id="email" name="email" type="email" autoComplete="email" required />
+                </div>
+                <div className="field">
+                  <label htmlFor="zprava">Zpráva</label>
+                  <textarea id="zprava" name="zprava" required placeholder="Např. kuchyně 3,2 m, dub, Brno-střed…" />
+                </div>
+                <button type="submit" className="btn btn-primary mt-1 w-full sm:w-auto">
+                  Poptejte nezávazně
+                </button>
+              </>
+            )}
+          </form>
+        </div>
       </div>
     </section>
   );
 }
 
+function Footer() {
+  return (
+    <footer className="border-t border-[var(--border)] py-10">
+      <div className="wrap flex flex-col gap-3 text-sm text-[var(--muted)] md:flex-row md:items-center md:justify-between">
+        <p>Ukázkový koncept webu • Vytvořil Honza | Webanyl</p>
+        <p className="font-[family-name:var(--font-display)] font-semibold text-[var(--ink)]">
+          {SITE.name}
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
-  useEffect(() => attachGenie(), []);
+  useEffect(() => attachGenie("[data-genie]"), []);
 
   return (
     <>
@@ -469,26 +479,23 @@ export default function App() {
       <Header />
       <main>
         <Hero />
-        <ServicesPricing />
-        <Gallery />
-        <Materials />
-        <Process />
+        <Works />
+        <PricingProcess />
         <Faq />
         <Contact />
       </main>
-      <footer className="border-t border-[var(--border)] py-10">
-        <div className="wrap flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-[var(--muted)]">
-            Ukázkový koncept webu • Vytvořil Honza | Webanyl
-          </p>
-          <p className="text-sm text-[var(--muted)]">
-            Fotografie: Unsplash (stand-in za klientské realizace)
-          </p>
-        </div>
-      </footer>
-      <a href="https://webanyl.cz" className="webanyl-badge" target="_blank" rel="noreferrer">
+      <Footer />
+      <div className="badge-webanyl" aria-hidden="true">
         Ukázkový návrh • Webanyl
-      </a>
+      </div>
+      <div className="mobile-bar md:hidden" role="region" aria-label="Rychlý kontakt">
+        <a href={SITE.phoneHref} className="btn btn-ghost">
+          Zavolejte rovnou
+        </a>
+        <a href="#kontakt" className="btn btn-primary">
+          Poptejte nezávazně
+        </a>
+      </div>
     </>
   );
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outDir = join(__dirname, "..", "shots");
 mkdirSync(outDir, { recursive: true });
-const url = process.env.QA_URL || "http://127.0.0.1:4173/";
+const url = process.env.QA_URL || "http://127.0.0.1:5173/";
 
 async function shot(name, size) {
   const browser = await chromium.launch({ headless: true });
@@ -18,19 +18,19 @@ async function shot(name, size) {
   });
 
   await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1000);
   await page.evaluate(() => {
     document.querySelector(".hero-visual")?.classList.add("is-revealed");
   });
   await page.evaluate(async () => {
-    const step = Math.max(200, Math.floor(window.innerHeight * 0.8));
+    const step = Math.max(220, Math.floor(window.innerHeight * 0.75));
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 80));
     }
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
 
   const metrics = await page.evaluate(async () => {
     await Promise.all(
@@ -47,14 +47,21 @@ async function shot(name, size) {
       .filter((img) => !img.complete || img.naturalWidth === 0)
       .map((i) => i.src);
     const body = (document.body.textContent || "").toUpperCase();
-    const hints = ["DVOŘÁK", "NEZÁVAZNÁ POPTÁVKA", "SLUŽBY", "KONTAKT", "ZAVOLAT"];
+    const hints = ["DVOŘÁK", "POPTEJTE NEZÁVAZNĚ", "ZAVOLEJTE ROVNOU", "REALIZACE", "KONTAKT"];
+    const smallTaps = [...document.querySelectorAll("a.btn, button.btn, .mobile-bar a")]
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return { t: el.textContent?.trim(), h: r.height, w: r.width };
+      })
+      .filter((x) => x.h > 0 && x.h < 44);
     return {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       broken,
-      missingCzech: hints.filter((t) => !body.includes(t.toUpperCase())),
+      missingCzech: hints.filter((t) => !body.includes(t)),
       hasCanvas: !!document.querySelector("canvas"),
       bg: getComputedStyle(document.body).backgroundColor,
       tel: !!document.querySelector('a[href^="tel:"]'),
+      smallTaps,
       title: document.title,
     };
   });
@@ -79,6 +86,7 @@ for (const r of results) {
     r.metrics.missingCzech.length ||
     r.metrics.hasCanvas ||
     !r.metrics.tel ||
+    (r.name === "mobile-375" && r.metrics.smallTaps.length) ||
     r.errors.length
   ) {
     fail = true;

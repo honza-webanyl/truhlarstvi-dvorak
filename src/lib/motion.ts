@@ -1,46 +1,58 @@
 export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Genie scroll: subtle skewY/scaleY from scroll velocity with damping. */
 export function attachGenie(selector = "[data-genie]"): () => void {
   if (prefersReducedMotion()) return () => undefined;
 
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>(selector));
+  if (!nodes.length) return () => undefined;
+
   let lastY = window.scrollY;
-  let lastT = performance.now();
   let vel = 0;
   let raf = 0;
-  let running = true;
+  let settling = false;
 
-  const tick = (now: number) => {
-    if (!running) return;
+  const tick = () => {
     const y = window.scrollY;
-    const dt = Math.max(16, now - lastT);
-    const raw = ((y - lastY) / dt) * 16;
-    vel += (raw - vel) * 0.18;
+    const raw = y - lastY;
     lastY = y;
-    lastT = now;
+    vel = vel * 0.85 + raw * 0.15;
 
-    const skew = Math.max(-2.2, Math.min(2.2, vel * 0.35));
-    const scaleY = 1 + Math.max(-0.025, Math.min(0.025, Math.abs(vel) * 0.004));
+    const amp = Math.max(-1, Math.min(1, vel / 28));
+    const skew = amp * 1.1;
+    const scaleY = 1 + Math.abs(amp) * 0.012;
 
-    document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-      if (Math.abs(vel) < 0.05) {
+    for (const el of nodes) {
+      el.style.transform = `skewY(${skew}deg) scaleY(${scaleY})`;
+      el.style.transition = "none";
+    }
+
+    if (Math.abs(vel) > 0.08) {
+      raf = requestAnimationFrame(tick);
+    } else if (!settling) {
+      settling = true;
+      for (const el of nodes) {
         el.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
-        el.style.transform = "";
-      } else {
-        el.style.transition = "transform 80ms linear";
-        el.style.transform = `skewY(${skew}deg) scaleY(${scaleY})`;
+        el.style.transform = "skewY(0deg) scaleY(1)";
       }
-    });
-
-    vel *= 0.92;
-    raf = requestAnimationFrame(tick);
+      window.setTimeout(() => {
+        settling = false;
+        for (const el of nodes) {
+          el.style.transition = "";
+        }
+      }, 450);
+    }
   };
 
-  raf = requestAnimationFrame(tick);
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
   return () => {
-    running = false;
+    window.removeEventListener("scroll", onScroll);
     cancelAnimationFrame(raf);
   };
 }
