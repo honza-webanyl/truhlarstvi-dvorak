@@ -25,6 +25,7 @@ export function attachGenie(selector = "[data-genie]"): () => void {
     const scaleY = 1 + Math.abs(amp) * 0.012;
 
     for (const el of nodes) {
+      el.classList.add("is-genie-active");
       el.style.transform = `skewY(${skew}deg) scaleY(${scaleY})`;
       el.style.transition = "none";
     }
@@ -41,6 +42,7 @@ export function attachGenie(selector = "[data-genie]"): () => void {
         settling = false;
         for (const el of nodes) {
           el.style.transition = "";
+          el.classList.remove("is-genie-active");
         }
       }, 450);
     }

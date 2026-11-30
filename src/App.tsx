@@ -57,12 +57,12 @@ function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <a href={SITE.phoneHref} className="btn btn-ghost">
-            Zavolejte rovnou
-          </a>
+        <div className="hidden items-center gap-2 md:flex">
           <a href="#kontakt" className="btn btn-primary">
             Poptejte nezávazně
+          </a>
+          <a href={SITE.phoneHref} className="btn btn-ghost">
+            Zavolejte rovnou
           </a>
         </div>
 
@@ -93,11 +93,11 @@ function Header() {
                 {item.label}
               </a>
             ))}
-            <a href={SITE.phoneHref} className="btn btn-ghost mt-3 w-full" onClick={() => setOpen(false)}>
-              Zavolejte rovnou
-            </a>
-            <a href="#kontakt" className="btn btn-primary mt-2 w-full" onClick={() => setOpen(false)}>
+            <a href="#kontakt" className="btn btn-primary mt-3 w-full" onClick={() => setOpen(false)}>
               Poptejte nezávazně
+            </a>
+            <a href={SITE.phoneHref} className="btn btn-ghost mt-2 w-full" onClick={() => setOpen(false)}>
+              Zavolejte rovnou
             </a>
           </nav>
         </div>
@@ -222,7 +222,7 @@ function Works() {
                 <div className="aspect-[16/10] overflow-hidden">
                   <img
                     src={w.img}
-                    alt=""
+                    alt={w.title}
                     className="h-full w-full object-cover"
                     width={1200}
                     height={750}
@@ -373,9 +373,26 @@ function Faq() {
 
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const jmeno = String(data.get("jmeno") || "").trim();
+    const telefon = String(data.get("telefon") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const zprava = String(data.get("zprava") || "").trim();
+    if (!jmeno || !telefon || !email || !zprava) {
+      setError("Doplňte prosím všechna pole.");
+      return;
+    }
+    if (!form.checkValidity()) {
+      setError("Zkontrolujte telefon a e-mail.");
+      form.reportValidity();
+      return;
+    }
+    setError("");
     setSent(true);
   };
 
@@ -420,13 +437,18 @@ function Contact() {
             </p>
           </div>
 
-          <form className="card grid gap-4 p-5 md:p-6" onSubmit={onSubmit} noValidate>
+          <form className="card grid gap-4 p-5 md:p-6" onSubmit={onSubmit}>
             {sent ? (
               <p role="status" className="text-base font-medium">
                 Díky. Ozveme se co nejdřív — nebo zavolejte rovnou na {SITE.phone}.
               </p>
             ) : (
               <>
+                {error ? (
+                  <p role="alert" className="text-sm font-medium text-[var(--accent)]">
+                    {error}
+                  </p>
+                ) : null}
                 <div className="field">
                   <label htmlFor="jmeno">Jméno</label>
                   <input id="jmeno" name="jmeno" type="text" autoComplete="name" required />
@@ -489,11 +511,11 @@ export default function App() {
         Ukázkový návrh • Webanyl
       </div>
       <div className="mobile-bar md:hidden" role="region" aria-label="Rychlý kontakt">
-        <a href={SITE.phoneHref} className="btn btn-ghost">
-          Zavolejte rovnou
-        </a>
         <a href="#kontakt" className="btn btn-primary">
           Poptejte nezávazně
+        </a>
+        <a href={SITE.phoneHref} className="btn btn-ghost">
+          Zavolejte rovnou
         </a>
       </div>
     </>
